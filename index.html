@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101411">
+  <meta name="description" content="A private, offline-first hygiene habit tracker with XP and progress charts.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <title>HABIT XP</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0d110f;--panel:#151c18;--panel2:#1b241e;--line:#29352d;--text:#eef5ef;--muted:#9aa99d;--green:#69dc91;--green2:#2d9b59;--gold:#e7bd69;--red:#ed8e8e}
+    *{box-sizing:border-box} body{margin:0;background:radial-gradient(ellipse at 50% -15%,#1c3325 0%,var(--bg) 48%);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+    button,input{font:inherit} .app{max-width:680px;margin:auto;padding:18px 16px calc(34px + env(safe-area-inset-bottom))}
+    header{display:flex;align-items:center;justify-content:space-between;padding:10px 2px 20px}.brand{font-weight:900;letter-spacing:.14em;font-size:14px}.brand span{color:var(--green)} .date{font-size:12px;color:var(--muted)}
+    .hero{background:linear-gradient(145deg,#1b3022,#141b17 70%);border:1px solid #34513c;border-radius:24px;padding:20px;display:grid;grid-template-columns:1fr 118px;gap:12px;align-items:center;box-shadow:0 18px 50px #0005}
+    .eyebrow{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}.big{font-size:38px;font-weight:850;letter-spacing:-.05em;margin:3px 0}.big small{font-size:14px;color:var(--muted);letter-spacing:0;font-weight:600}.sub{color:var(--muted);font-size:13px}
+    .ring{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--green) var(--progress),#344139 0);position:relative}.ring:before{content:"";position:absolute;inset:9px;background:#17231b;border-radius:50%}.ring-in{position:relative;text-align:center}.ring-in b{font-size:25px;display:block}.ring-in span{font-size:10px;color:var(--muted)}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:13px 0 20px}.stat{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:12px}.stat b{display:block;font-size:19px}.stat span{font-size:11px;color:var(--muted)}
+    nav{display:flex;gap:7px;background:#111713;padding:5px;border:1px solid var(--line);border-radius:14px;margin-bottom:17px}nav button{flex:1;border:0;border-radius:10px;background:transparent;color:var(--muted);padding:10px 4px;font-size:12px;font-weight:700}nav button.active{background:#25392b;color:var(--green)}
+    .section-head{display:flex;align-items:end;justify-content:space-between;margin:20px 2px 10px}.section-head h2{font-size:17px;margin:0}.section-head small{color:var(--muted)}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:11px}.task{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid #263129}.task:last-child{border:0;padding-bottom:3px}.tick{width:24px;height:24px;border:1.5px solid #526257;border-radius:8px;display:grid;place-items:center;flex:none;background:#111713;color:#0b160e}.tick.done{background:var(--green);border-color:var(--green)}.task-main{flex:1;min-width:0}.task-name{font-weight:650}.task.done .task-name{color:#83968a;text-decoration:line-through}.task-meta{font-size:11px;color:var(--muted);margin-top:2px}.xp{font-weight:800;color:var(--green);font-size:13px;white-space:nowrap}
+    .group-title{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:3px 2px 7px}.pill{border:1px solid var(--line);padding:3px 8px;border-radius:99px;font-size:10px;color:var(--muted);letter-spacing:0}
+    .primary,.secondary,.danger{border:0;border-radius:13px;padding:13px 16px;font-weight:800;cursor:pointer}.primary{background:var(--green);color:#0b1b10;width:100%;margin-top:8px}.primary:disabled{opacity:.4;cursor:not-allowed}.secondary{background:#25342a;color:var(--green);border:1px solid #38533f}.danger{background:#321f20;color:var(--red);border:1px solid #573335}
+    .tabs{display:none}.tabs.active{display:block}.bar-wrap{height:10px;background:#29342d;border-radius:20px;overflow:hidden;margin:9px 0}.bar{height:100%;background:linear-gradient(90deg,var(--green2),var(--green));border-radius:20px;width:0}
+    .chart{width:100%;height:190px;display:block}.empty{text-align:center;padding:30px 15px;color:var(--muted)}.empty strong{display:block;color:var(--text);margin-bottom:5px}
+    .history-row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}.history-row:last-child{border:0}.history-row small{color:var(--muted)}
+    .settings-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.settings-row:last-child{border:0}.settings-row p{margin:0}.settings-row small{display:block;color:var(--muted);font-size:11px}.settings-row input{accent-color:var(--green)}
+    .note{font-size:12px;color:var(--muted);line-height:1.5}.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);background:#e3f8e9;color:#102017;padding:10px 16px;border-radius:99px;font-weight:750;font-size:13px;opacity:0;transition:.2s;pointer-events:none;z-index:5}.toast.show{opacity:1;transform:translate(-50%,0)}
+    .install{display:none;margin:0 0 14px}.install.show{display:block}
+    @media(max-width:420px){.hero{grid-template-columns:1fr 98px;padding:16px}.ring{width:94px;height:94px}.big{font-size:33px}.stats{gap:6px}.stat{padding:10px}.stat b{font-size:17px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header><div class="brand">HABIT <span>XP</span></div><div class="date" id="todayLabel"></div></header>
+  <button class="secondary install" id="installBtn">＋ Add HABIT XP to Home Screen</button>
+  <section class="hero">
+    <div><div class="eyebrow">Lifetime hygiene XP</div><div class="big"><span id="totalXp">0</span><small> XP</small></div><div class="sub" id="levelText">Level 1 · Getting started</div><div class="sub" id="heroSub">Small habits. Real momentum.</div></div>
+    <div class="ring" id="ring" style="--progress:0deg"><div class="ring-in"><b id="percent">0%</b><span>TODAY</span></div></div>
+  </section>
+  <div class="stats">
+    <div class="stat"><b id="todayXp">0/8</b><span>Today's XP</span></div>
+    <div class="stat"><b id="streak">0</b><span>Active-day streak</span></div>
+    <div class="stat"><b id="loggedDays">0</b><span>Days logged</span></div>
+  </div>
+  <nav>
+    <button class="active" data-tab="today">TODAY</button><button data-tab="progress">PROGRESS</button><button data-tab="settings">SETTINGS</button>
+  </nav>
+  <main>
+    <section class="tabs active" id="tab-today">
+      <div class="section-head"><h2>Today's checklist</h2><small id="dateLong"></small></div>
+      <div id="taskGroups"></div>
+      <div class="card" style="margin-top:14px">
+        <div class="eyebrow">Daily score</div><div style="display:flex;justify-content:space-between;align-items:baseline"><strong style="font-size:24px" id="scoreLine">0 XP</strong><span class="sub" id="scorePct">0% complete</span></div>
+        <div class="bar-wrap"><div class="bar" id="scoreBar"></div></div>
+        <button class="primary" id="logBtn">Complete & save today's score</button>
+        <p class="note" style="margin:10px 2px 0">You can save a partial day. Unchecked habits earn no XP. Your score is saved only on this device.</p>
+      </div>
+      <p class="note">Daily: every day · Every 2 days: starts today, then every other day · Weekly: due every 7 days, starting today. You can change the schedule start dates in Settings.</p>
+    </section>
+    <section class="tabs" id="tab-progress">
+      <div class="section-head"><h2>Your progress</h2><small>Cumulative XP</small></div>
+      <div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><div><div class="eyebrow">Total earned</div><div class="big" style="font-size:30px"><span id="progressTotal">0</span><small> XP</small></div></div><div style="text-align:right"><div class="eyebrow">Best day</div><b id="bestDay">0 XP</b></div></div><canvas id="xpChart" class="chart" aria-label="Cumulative XP progress chart"></canvas><p class="note" id="chartNote">Your graph appears after you save your first day.</p></div>
+      <div class="section-head"><h2>Recent history</h2><small>Latest first</small></div><div class="card" id="historyList"><div class="empty"><strong>No days saved yet</strong>Complete today's checklist and save your score.</div></div>
+    </section>
+    <section class="tabs" id="tab-settings">
+      <div class="section-head"><h2>Schedule & data</h2><small>Stored on this device</small></div>
+      <div class="card">
+        <div class="settings-row"><div><p>Every-2-days schedule starts</p><small>Choose the first date for alternate-day habits.</small></div><input type="date" id="altStart"></div>
+        <div class="settings-row"><div><p>Weekly schedule starts</p><small>Choose the first date for weekly habits.</small></div><input type="date" id="weekStart"></div>
+      </div>
+      <div class="card">
+        <div class="eyebrow">Backup your progress</div><p class="note">Your data stays in this browser on this phone. Export a backup before clearing browser data or changing phones.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="secondary" id="exportBtn">Export backup</button><button class="secondary" id="importBtn">Import backup</button><input type="file" id="importFile" accept="application/json" hidden></div>
+      </div>
+      <div class="card">
+        <div class="eyebrow">Your XP values</div>
+        <div class="settings-row"><p>Brush twice</p><b class="xp">3 XP</b></div><div class="settings-row"><p>Shower</p><b class="xp">2 XP</b></div><div class="settings-row"><p>Genital cleansing</p><b class="xp">2 XP</b></div><div class="settings-row"><p>Moisturise skin</p><b class="xp">1 XP</b></div>
+        <div class="settings-row"><p>Shampoo hair</p><b class="xp">2 XP</b></div><div class="settings-row"><p>Clean fingernails</p><b class="xp">1 XP</b></div><div class="settings-row"><p>Wipe footwear</p><b class="xp">1 XP</b></div><div class="settings-row"><p>Change pillowcases</p><b class="xp">2 XP</b></div>
+        <div class="settings-row"><p>Change bedsheets</p><b class="xp">2 XP</b></div><div class="settings-row"><p>Trim body hair</p><b class="xp">1 XP</b></div><div class="settings-row"><p>Trim nails</p><b class="xp">1 XP</b></div><div class="settings-row"><p>Clean comb</p><b class="xp">1 XP</b></div><div class="settings-row"><p>Clean grooming kit</p><b class="xp">2 XP</b></div><div class="settings-row"><p>Wash gym bag & towel</p><b class="xp">2 XP</b></div>
+      </div>
+      <div class="card"><button class="danger" id="resetBtn">Reset all app data</button><p class="note">This permanently clears the saved history and checklist from this browser.</p></div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(() => {
+ const KEY='habit-xp-v1';
+ const habits={
+  daily:[['brush','Brush twice',3],['shower','Shower',2],['genital','Genital area cleansing',2],['moisturise','Moisturise skin',1]],
+  alternate:[['shampoo','Shampoo hair',2],['fingernails','Clean fingernails',1],['footwear','Wipe footwear',1],['pillowcases','Change pillowcases',2]],
+  weekly:[['bedsheets','Change bedsheets',2],['bodyhair','Trim body hair',1],['trimnails','Trim nails',1],['comb','Clean comb',1],['grooming','Clean grooming kit',2],['gym','Wash gym bag & towel',2]]
+ };
+ const today=()=>new Date().toISOString().slice(0,10);
+ const dateDiff=(a,b)=>Math.floor((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/86400000);
+ const fresh=()=>({history:{},checks:{},altStart:today(),weekStart:today()});
+ let data;
+ try{data={...fresh(),...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch{data=fresh();}
+ const save=()=>localStorage.setItem(KEY,JSON.stringify(data));
+ const $=id=>document.getElementById(id);
+ const allHabits=()=>Object.values(habits).flat();
+ const isDue=(group,day)=>{
+  if(group==='daily')return true;
+  const start=group==='alternate'?data.altStart:data.weekStart;
+  const n=dateDiff(start,day);
+  return n>=0 && n%(group==='alternate'?2:7)===0;
+ };
+ const dueGroups=day=>Object.keys(habits).filter(g=>isDue(g,day));
+ const checkKey=(day,id)=>day+'_'+id;
+ const earned=(day)=>allHabits().reduce((s,[id,,p])=>s+(data.checks[checkKey(day,id)]?p:0),0);
+ const possible=(day)=>dueGroups(day).reduce((s,g)=>s+habits[g].reduce((a,h)=>a+h[2],0),0);
+ const total=()=>Object.values(data.history).reduce((s,h)=>s+h.score,0);
+ const days=()=>Object.keys(data.history).sort();
+ const showToast=msg=>{const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1900)};
+ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function renderTasks(){
+  const day=today();let html='';
+  const labels={daily:'Daily',alternate:'Every 2 days',weekly:'Once a week'};
+  dueGroups(day).forEach(g=>{
+   const group=habits[g],groupPts=group.reduce((s,h)=>s+h[2],0);
+   html+=`<div class="card"><div class="group-title"><span>${labels[g]}</span><span class="pill">${groupPts} XP available</span></div>`;
+   group.forEach(([id,name,p])=>{const done=!!data.checks[checkKey(day,id)];html+=`<div class="task ${done?'done':''}" data-id="${id}"><button class="tick ${done?'done':''}" aria-label="Toggle ${esc(name)}">${done?'✓':''}</button><div class="task-main"><div class="task-name">${esc(name)}</div><div class="task-meta">${g==='daily'?'Every day':g==='alternate'?'Every other day':'Every 7 days'}</div></div><div class="xp">+${p} XP</div></div>`;});
+   html+='</div>';
+  });
+  $('taskGroups').innerHTML=html;
+  $('taskGroups').querySelectorAll('.task').forEach(row=>row.addEventListener('click',()=>{const id=row.dataset.id,k=checkKey(day,id);data.checks[k]=!data.checks[k];save();render();}));
+  const e=earned(day),p=possible(day),pct=p?Math.round(e/p*100):0;
+  $('todayXp').textContent=`${e}/${p}`;$('scoreLine').textContent=e+' XP';$('scorePct').textContent=pct+'% complete';$('scoreBar').style.width=pct+'%';$('percent').textContent=pct+'%';$('ring').style.setProperty('--progress',(pct*3.6)+'deg');
+  $('logBtn').disabled=!!data.history[day];$('logBtn').textContent=data.history[day]?'Today is already saved':'Complete & save today\\'s score';
+ }
+ function renderHistory(){
+  const ds=days().reverse();$('historyList').innerHTML=ds.length?ds.slice(0,12).map(d=>`<div class="history-row"><div><b>${new Date(d+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})}</b><br><small>${data.history[d].done} habits completed</small></div><b class="xp">${data.history[d].score} / ${data.history[d].possible} XP</b></div>`).join(''):'<div class="empty"><strong>No days saved yet</strong>Complete today\\'s checklist and save your score.</div>';
+ }
+ function drawChart(){
+  const c=$('xpChart'),ctx=c.getContext('2d'),w=c.clientWidth,h=c.clientHeight,dpr=window.devicePixelRatio||1;c.width=w*dpr;c.height=h*dpr;ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);
+  const ds=days();if(!ds.length){$('chartNote').textContent='Your graph appears after you save your first day.';return;}
+  let running=0;const vals=ds.map(d=>running+=data.history[d].score),max=Math.max(10,...vals),left=32,right=10,top=14,bottom=26;
+  ctx.strokeStyle='#29352d';ctx.lineWidth=1;for(let i=0;i<4;i++){let y=top+(h-top-bottom)*i/3;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke();}
+  ctx.fillStyle='#9aa99d';ctx.font='10px system-ui';ctx.fillText('XP',4,12);ctx.fillText('0',10,h-bottom+3);ctx.fillText(String(max),5,top+4);
+  const pts=vals.map((v,i)=>({x:ds.length===1?(left+w-right)/2:left+(w-left-right)*i/(ds.length-1),y:top+(h-top-bottom)*(1-v/max)}));
+  const grad=ctx.createLinearGradient(0,top,0,h-bottom);grad.addColorStop(0,'rgba(105,220,145,.28)');grad.addColorStop(1,'rgba(105,220,145,0)');
+  ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.lineTo(pts[pts.length-1].x,h-bottom);ctx.lineTo(pts[0].x,h-bottom);ctx.closePath();ctx.fillStyle=grad;ctx.fill();
+  ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle='#69dc91';ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.stroke();
+  pts.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,3.2,0,Math.PI*2);ctx.fillStyle='#69dc91';ctx.fill();});
+  ctx.fillStyle='#9aa99d';ctx.font='10px system-ui';ctx.fillText(new Date(ds[0]+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'}),left,h-5);const last=ds[ds.length-1];const label=new Date(last+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'});ctx.textAlign='right';ctx.fillText(label,w-right,h-5);ctx.textAlign='left';
+  $('chartNote').textContent=`${ds.length} saved ${ds.length===1?'day':'days'} · ${vals[vals.length-1]} cumulative XP`;
+ }
+ function render(){
+  const day=today(),e=earned(day),p=possible(day),ds=days(),streakCalc=()=>{let n=0,d=new Date();while(true){const k=d.toISOString().slice(0,10);if(data.history[k]){n++;d.setDate(d.getDate()-1);}else break;}return n;};
+  $('todayLabel').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
+  $('dateLong').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
+  $('totalXp').textContent=total();$('progressTotal').textContent=total();$('streak').textContent=streakCalc();$('loggedDays').textContent=ds.length;
+  const level=Math.floor(total()/100)+1;$('levelText').textContent=`Level ${level} · ${level===1?'Getting started':level<5?'Building momentum':'Hygiene pro'}`;$('heroSub').textContent=`${100-(total()%100)} XP to next level`;
+  $('bestDay').textContent=(ds.length?Math.max(...ds.map(d=>data.history[d].score)):0)+' XP';
+  renderTasks();renderHistory();drawChart();
+ }
+ document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tabs').forEach(x=>x.classList.toggle('active',x.id==='tab-'+b.dataset.tab));if(b.dataset.tab==='progress')drawChart();}));
+ $('logBtn').addEventListener('click',()=>{const d=today();if(data.history[d])return;const due=dueGroups(d),done=allHabits().filter(([id])=>data.checks[checkKey(d,id)]&&due.includes(habits.daily.some(x=>x[0]===id)?'daily':habits.alternate.some(x=>x[0]===id)?'alternate':'weekly')).length;data.history[d]={score:earned(d),possible:possible(d),done};save();render();showToast('Day saved. XP added to your journey!');});
+ $('altStart').value=data.altStart;$('weekStart').value=data.weekStart;
+ $('altStart').addEventListener('change',e=>{data.altStart=e.target.value||today();save();render();showToast('Alternate-day schedule updated');});
+ $('weekStart').addEventListener('change',e=>{data.weekStart=e.target.value||today();save();render();showToast('Weekly schedule updated');});
+ $('exportBtn').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='habit-xp-backup.json';a.click();URL.revokeObjectURL(a.href);});
+ $('importBtn').addEventListener('click',()=>$('importFile').click());
+ $('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const v=JSON.parse(await f.text());if(!v.history||!v.checks)throw Error();data={...fresh(),...v};save();$('altStart').value=data.altStart;$('weekStart').value=data.weekStart;render();showToast('Backup restored');}catch{showToast('That backup file is not valid');}e.target.value='';});
+ $('resetBtn').addEventListener('click',()=>{if(confirm('Delete all HABIT XP data on this device? This cannot be undone. Export a backup first if needed.')){data=fresh();save();$('altStart').value=data.altStart;$('weekStart').value=data.weekStart;render();showToast('All data reset');}});
+ let installPrompt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('installBtn').classList.add('show');});$('installBtn').addEventListener('click',async()=>{if(!installPrompt){showToast('Use your browser menu and choose Add to Home screen');return;}installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$('installBtn').classList.remove('show');});
+ if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+ render();
+})();
+</script>
+</body>
+</html>
